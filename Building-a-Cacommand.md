@@ -67,3 +67,53 @@ To provide a descriptor for the command when queried through the `.help` command
 
 `example.py`
 ```py
+@base.cacofunc
+async def example(message, client):
+    '''
+    **{0}example** [*additional data*]
+    Sends a different message, depending on whether you provided [*additional data*] or not.
+    *Example: `{0}example text`*
+    '''
+    ...
+```
+
+The `.help` command automatically `.format`s your docstring with the following parameters:
+
+ - {0} is the invoker listed in the configuration.
+
+ - {1} is the GitHub username listed in the configuration.
+
+ - {2} is the GitHub repo name listed in the configuration.
+
+The convention for writing your docstrings is like this:
+```
+'''
+**{0}name** [*optional parameter*] <*required parameter*>
+Description of your command.
+*Example: `an example on how to use your command`*
+'''
+```
+but you can format them in any way you want.
+
+In addition, you can categorize your function by giving it a `server` property:
+
+`example.py`
+```py
+@base.cacofunc
+async def example(message, client):
+    '''
+    **{0}example** [*additional data*]
+    Sends a different message, depending on whether you provided [*additional data*] or not.
+    *Example: `{0}example text`*
+    '''
+    if len(message.content.split()) == 1:
+        await client.send_message(message.channel, 'You didn\'t provide any text beyond the command name.')
+    else:
+        await client.send_message(message.channel, 'You provided some extra information!')
+
+example.server = 'Example Commands'
+```
+
+All functions with the same string in their `server` property are grouped together. If you don't want the command to appear in the `.help` function unless explicitly stated (as in `.help example`), you can hide the function by setting its `server` property to "hidden".
+
+Now all you need to do is save and run, and the command will automatically be added to the bot's repertoire.
